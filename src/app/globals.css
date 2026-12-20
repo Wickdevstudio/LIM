@@ -4,6 +4,12 @@
 
 @layer base {
   :root {
+    --font-noto-sans-thai: 'Noto Sans Thai';
+    --font-noto-serif-thai: 'Noto Serif Thai';
+    --font-noto-sans-sc: 'Noto Sans SC';
+    --font-noto-serif-sc: 'Noto Serif SC';
+    --font-inter: 'Inter';
+    --font-playfair: 'Playfair Display';
     --background: 41 44% 93%;
     --foreground: 150 3% 16%;
     --card: 0 0% 100%;

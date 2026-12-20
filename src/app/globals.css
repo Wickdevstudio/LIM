@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 41 44% 93%;
+    --foreground: 150 3% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 3% 16%;
+    --primary: 355 59% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 41 43% 52%;
+    --secondary-foreground: 150 3% 16%;
+    --muted: 40 33% 86%;
+    --muted-foreground: 150 2% 35%;
+    --accent: 41 44% 93%;
+    --accent-foreground: 355 59% 28%;
+    --border: 40 28% 82%;
+    --input: 40 25% 80%;
+    --ring: 355 59% 28%;
+    --radius: 0.5rem;
+  }
+
+  body {
+    background-color: #f5f0e5;
+    color: #292b2a;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Subtle Chinese Heritage Decorative Patterns */
+.heritage-frame {
+  position: relative;
+  border: 1px solid rgba(185, 151, 80, 0.45);
+}
+
+.heritage-frame::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(185, 151, 80, 0.22);
+  pointer-events: none;
+}
+
+.heritage-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.heritage-divider::before,
+.heritage-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(185, 151, 80, 0.65),
+    transparent
+  );
+}
+
+.heritage-lattice-bg {
+  background-color: #f5f0e5;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(185, 151, 80, 0.16) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

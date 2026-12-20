@@ -10,21 +10,28 @@ export default async function AdminUsersPage() {
   await requirePermission('users:read');
   const supabase = createServerSupabaseClient();
 
-  const [{ data: users }, { data: roles }, { data: branches }] = supabase
-    ? await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, email, display_name, is_active, user_roles(branch_id, roles(code))')
-          .order('created_at', { ascending: false })
-          .limit(50),
-        supabase.from('roles').select('id, code, name_en').order('code'),
-        supabase
-          .from('family_branches')
-          .select('*')
-          .is('deleted_at', null)
-          .order('code'),
-      ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+  let users: Parameters<typeof UsersAdminClient>[0]['users'] = [];
+  let roles: Array<{ id: string; code: string; name_en: string }> = [];
+  let branches: FamilyBranch[] = [];
+
+  if (supabase) {
+    const [uRes, rRes, bRes] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('id, email, display_name, is_active, user_roles(branch_id, roles(code))')
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase.from('roles').select('id, code, name_en').order('code'),
+      supabase
+        .from('family_branches')
+        .select('*')
+        .is('deleted_at', null)
+        .order('code'),
+    ]);
+    users = (uRes.data as unknown as typeof users) ?? [];
+    roles = (rRes.data as typeof roles) ?? [];
+    branches = (bRes.data as FamilyBranch[]) ?? [];
+  }
 
   return (
     <div className="space-y-6">
@@ -37,9 +44,9 @@ export default async function AdminUsersPage() {
         </p>
       </div>
       <UsersAdminClient
-        users={(users as unknown as Parameters<typeof UsersAdminClient>[0]['users']) ?? []}
-        roles={(roles as Array<{ id: string; code: string; name_en: string }>) ?? []}
-        branches={(branches as FamilyBranch[]) ?? []}
+        users={users}
+        roles={roles}
+        branches={branches}
       />
     </div>
   );

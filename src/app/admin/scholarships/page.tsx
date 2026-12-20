@@ -11,20 +11,33 @@ export default async function AdminScholarshipsPage() {
   await requirePermission('scholarships:manage');
   const supabase = createServerSupabaseClient();
 
-  const [{ data: programs }, { data: applications }] = supabase
-    ? await Promise.all([
-        supabase
-          .from('scholarships')
-          .select('*')
-          .is('deleted_at', null)
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('scholarship_applications')
-          .select('id, applicant_name, education_level, institution, gpa, status, scholarships(title_th)')
-          .order('created_at', { ascending: false })
-          .limit(30),
-      ])
-    : [{ data: [] }, { data: [] }];
+  let programs: Array<Record<string, unknown>> = [];
+  let applications: Array<{
+    id: string;
+    applicant_name: string;
+    education_level: string;
+    institution: string;
+    gpa: number | null;
+    status: string;
+    scholarships: { title_th: string } | null;
+  }> = [];
+
+  if (supabase) {
+    const [progRes, appRes] = await Promise.all([
+      supabase
+        .from('scholarships')
+        .select('*')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('scholarship_applications')
+        .select('id, applicant_name, education_level, institution, gpa, status, scholarships(title_th)')
+        .order('created_at', { ascending: false })
+        .limit(30),
+    ]);
+    programs = (progRes.data as Array<Record<string, unknown>>) ?? [];
+    applications = (appRes.data as unknown as typeof applications) ?? [];
+  }
 
   return (
     <div className="space-y-8">
@@ -32,7 +45,7 @@ export default async function AdminScholarshipsPage() {
         entity="scholarships"
         title="Scholarship Management"
         subtitle="Manage scholarship cycles, eligibility criteria, and member applications."
-        records={(programs as Array<Record<string, unknown>>) ?? []}
+        records={programs}
         statusActions={[
           { status: 'OPEN', label: 'Open' },
           { status: 'CLOSED', label: 'Close' },

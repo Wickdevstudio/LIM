@@ -9,13 +9,20 @@ export default async function AdminRolesPage() {
   await requirePermission('roles:manage');
   const supabase = createServerSupabaseClient();
 
-  const [{ data: roles }, { data: permissions }, { data: mappings }] = supabase
-    ? await Promise.all([
-        supabase.from('roles').select('id, code, name_en').order('code'),
-        supabase.from('permissions').select('id, code, module').order('code'),
-        supabase.from('role_permissions').select('role_id, permission_id'),
-      ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+  let roles: Array<{ id: string; code: string; name_en: string }> = [];
+  let permissions: Array<{ id: string; code: string; module: string }> = [];
+  let mappings: Array<{ role_id: string; permission_id: string }> = [];
+
+  if (supabase) {
+    const [rRes, pRes, mRes] = await Promise.all([
+      supabase.from('roles').select('id, code, name_en').order('code'),
+      supabase.from('permissions').select('id, code, module').order('code'),
+      supabase.from('role_permissions').select('role_id, permission_id'),
+    ]);
+    roles = rRes.data ?? [];
+    permissions = pRes.data ?? [];
+    mappings = mRes.data ?? [];
+  }
 
   return (
     <div className="space-y-6">
@@ -28,9 +35,9 @@ export default async function AdminRolesPage() {
         </p>
       </div>
       <RolesMatrixClient
-        roles={roles ?? []}
-        permissions={permissions ?? []}
-        mappings={mappings ?? []}
+        roles={roles}
+        permissions={permissions}
+        mappings={mappings}
       />
     </div>
   );

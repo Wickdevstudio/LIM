@@ -11,21 +11,33 @@ export default async function AdminEventsPage() {
   await requirePermission('events:manage');
   const supabase = createServerSupabaseClient();
 
-  const [{ data: events }, { data: registrations }] = supabase
-    ? await Promise.all([
-        supabase
-          .from('events')
-          .select('*')
-          .is('deleted_at', null)
-          .order('start_at', { ascending: false })
-          .limit(30),
-        supabase
-          .from('event_registrations')
-          .select('id, status, guest_count, created_at, events(title_th), profiles(display_name, email)')
-          .order('created_at', { ascending: false })
-          .limit(30),
-      ])
-    : [{ data: [] }, { data: [] }];
+  let events: Array<Record<string, unknown>> = [];
+  let registrations: Array<{
+    id: string;
+    status: string;
+    guest_count: number;
+    created_at: string;
+    events: { title_th: string } | null;
+    profiles: { display_name: string | null; email: string | null } | null;
+  }> = [];
+
+  if (supabase) {
+    const [evRes, regRes] = await Promise.all([
+      supabase
+        .from('events')
+        .select('*')
+        .is('deleted_at', null)
+        .order('start_at', { ascending: false })
+        .limit(30),
+      supabase
+        .from('event_registrations')
+        .select('id, status, guest_count, created_at, events(title_th), profiles(display_name, email)')
+        .order('created_at', { ascending: false })
+        .limit(30),
+    ]);
+    events = (evRes.data as Array<Record<string, unknown>>) ?? [];
+    registrations = (regRes.data as unknown as typeof registrations) ?? [];
+  }
 
   return (
     <div className="space-y-8">
@@ -33,7 +45,7 @@ export default async function AdminEventsPage() {
         entity="events"
         title="Event Management & Registrations"
         subtitle="Create calendar events, configure capacity limits, and track member registrations."
-        records={(events as Array<Record<string, unknown>>) ?? []}
+        records={events}
         statusActions={[
           { status: 'PUBLISHED', label: 'Publish' },
           { status: 'COMPLETED', label: 'Complete' },

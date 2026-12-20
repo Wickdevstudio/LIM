@@ -22,7 +22,7 @@ export const membershipApplicationSchema = z.object({
   pdpa_consent: z.literal(true, {
     errorMap: () => ({ message: 'validation.consentRequired' }),
   }),
-  action: z.enum(['DRAFT', 'SUBMITTED']).default('SUBMITTED'),
+  action: z.enum(['DRAFT', 'SUBMITTED']),
 });
 
 export const memberProfileUpdateSchema = z.object({

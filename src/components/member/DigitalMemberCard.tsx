@@ -93,6 +93,7 @@ export function DigitalMemberCard({
 
           <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3 text-center text-heritage-charcoal shadow-md">
             {qrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={qrDataUrl}
                 alt="Member Verification QR"

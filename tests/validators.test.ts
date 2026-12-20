@@ -14,6 +14,7 @@ describe('Domain Zod Validators', () => {
       address_line: '1100 Charoen Nakhon',
       province: 'Bangkok',
       pdpa_consent: false,
+      action: 'SUBMITTED',
     });
     expect(res.success).toBe(false);
   });
